@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام محطة الوقود</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="loginScreen" class="auth-wrap">
+    <div class="auth-card" id="loginCard">
+      <div class="brand">
+        <div class="brand-mark">⛽</div>
+        <div>
+          <h2>نظام المحطة</h2>
+          <div class="subtitle">دخول الإدارة أو العامل من نفس التطبيق</div>
+        </div>
+      </div>
+      <form id="loginForm" class="auth-grid">
+        <input id="username" placeholder="اسم المستخدم" />
+        <input id="password" placeholder="كلمة المرور" type="password" />
+        <div class="actions">
+          <button class="btn" type="submit">دخول</button>
+          <button class="btn secondary" type="button" id="demoBtn">تعبئة بيانات تجريبية</button>
+        </div>
+        <div id="loginMsg"></div>
+      </form>
+      <div class="login-help">
+        <div><strong>حسابات تجريبية:</strong></div>
+        <div class="small">المحاسب: admin / 1234</div>
+        <div class="small">المدير: manager / 1234</div>
+        <div class="small">مضخة: pump1 / 1234</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="adminApp" class="hidden">
+    <div class="container">
+      <div class="topbar">
+        <aside class="sidebar panel">
+          <div class="brand">
+            <div class="brand-mark">⛽</div>
+            <div>
+              <h3 id="stationNameText">المحطة</h3>
+              <div class="subtitle">لوحة إدارة التشغيل والقاصة والديون</div>
+            </div>
+          </div>
+          <div class="inline" id="priceQuick"></div>
+          <div class="nav">
+            <button data-target="section-dashboard">الرئيسية</button>
+            <button data-target="section-shifts">القاصة والعدادات</button>
+            <button data-target="section-prices">التسعيرات</button>
+            <button data-target="section-debts">الديون</button>
+            <button data-target="section-expenses">المصاريف والأرباح</button>
+            <button data-target="section-reports">الأرشيف والتقارير</button>
+            <button data-target="section-users">الحسابات والنسخ الاحتياطية</button>
+          </div>
+        </aside>
+
+        <main class="main">
+          <div class="header panel">
+            <div>
+              <h2>أهلاً <span id="currentUserText"></span></h2>
+              <div class="muted">إدارة متكاملة لورديات الصباحي والمسائي، التسعيرات، الديون، والمراجعة اليومية.</div>
+            </div>
+            <div class="inline">
+              <input type="date" id="todayDate" />
+              <select id="activeShift">
+                <option value="morning">الصباحي</option>
+                <option value="evening">المسائي</option>
+              </select>
+              <button class="btn secondary" id="logoutAdminBtn" type="button">تسجيل خروج</button>
+            </div>
+          </div>
+
+          <section id="section-dashboard" data-section>
+            <div id="kpis" class="kpis"></div>
+          </section>
+
+          <section id="section-shifts" data-section class="hidden">
+            <div class="card">
+              <div class="section-title">
+                <div>
+                  <h3>إدارة وردية <span id="shiftNameLabel"></span></h3>
+                  <div id="shiftStatus"></div>
+                </div>
+                <div class="actions">
+                  <button class="btn success" id="closeShiftBtn">قفل الوردية</button>
+                  <button class="btn secondary" id="reopenShiftBtn">إعادة فتح</button>
+                </div>
+              </div>
+              <div id="shiftSummary" class="filters"></div>
+              <div class="table-wrap" id="shiftTable"></div>
+              <div id="shiftMsg" style="margin-top:12px;"></div>
+            </div>
+          </section>
+
+          <section id="section-prices" data-section class="hidden">
+            <div class="split">
+              <div class="card">
+                <div class="section-title"><h3>سجل التسعيرات</h3></div>
+                <div class="table-wrap" id="pricesTable"></div>
+              </div>
+              <div class="card">
+                <div class="section-title"><h3>إضافة تسعيرة جديدة</h3></div>
+                <form id="priceForm" class="form-grid">
+                  <input id="priceDate" type="date" />
+                  <input id="priceRegular" type="number" placeholder="سعر العادي" />
+                  <input id="pricePremium" type="number" placeholder="سعر المحسن" />
+                  <input id="priceDiesel" type="number" placeholder="سعر الكاز" />
+                  <input id="priceCommercialProfit" type="number" placeholder="ربح الكاز التجاري/لتر" class="full" />
+                  <button class="btn full" type="submit">حفظ التسعيرة</button>
+                </form>
+                <div id="priceMsg" style="margin-top:12px;"></div>
+              </div>
+            </div>
+          </section>
+
+          <section id="section-debts" data-section class="hidden">
+            <div class="card">
+              <div class="section-title">
+                <h3>إدارة الديون والتسديد</h3>
+                <div id="debtStats" class="filters"></div>
+              </div>
+            </div>
+            <div class="split">
+              <div class="card">
+                <div class="section-title"><h3>الزبائن</h3></div>
+                <div class="table-wrap" id="customersTable"></div>
+              </div>
+              <div class="card">
+                <div class="section-title"><h3>إضافة زبون</h3></div>
+                <form id="customerForm" class="form-grid">
+                  <input id="groupName" placeholder="اسم المجموعة / دفتر الدين" />
+                  <input id="customerName" placeholder="اسم الزبون" />
+                  <input id="customerPhone" placeholder="الهاتف" />
+                  <button class="btn full" type="submit">إضافة زبون</button>
+                </form>
+                <div id="customerMsg" style="margin-top:12px;"></div>
+              </div>
+            </div>
+
+            <div class="split">
+              <div class="card">
+                <div class="section-title"><h3>حركات الدين والتسديد</h3></div>
+                <div class="table-wrap" id="debtEntriesTable"></div>
+              </div>
+              <div class="card">
+                <div class="section-title"><h3>إضافة حركة</h3></div>
+                <form id="debtForm" class="form-grid">
+                  <select id="customerSelect" class="full"></select>
+                  <select id="debtType">
+                    <option value="debt">دين</option>
+                    <option value="payment">تسديد</option>
+                  </select>
+                  <input id="debtQty" type="number" placeholder="كمية / لتر" />
+                  <input id="debtAmount" type="number" placeholder="المبلغ" />
+                  <input id="debtDate" type="date" />
+                  <textarea id="debtNote" class="full" placeholder="ملاحظة"></textarea>
+                  <button class="btn full" type="submit">حفظ الحركة</button>
+                </form>
+                <div id="debtMsg" style="margin-top:12px;"></div>
+              </div>
+            </div>
+          </section>
+
+          <section id="section-expenses" data-section class="hidden">
+            <div class="split">
+              <div class="card">
+                <div class="section-title"><h3>المصاريف</h3></div>
+                <div class="table-wrap" id="expenseTable"></div>
+              </div>
+              <div class="card">
+                <div class="section-title"><h3>إضافة مصروف</h3></div>
+                <form id="expenseForm" class="form-grid">
+                  <input id="expenseDate" type="date" />
+                  <input id="expenseTitle" placeholder="التفصيل" />
+                  <input id="expenseAmount" type="number" placeholder="المبلغ" />
+                  <textarea id="expenseNote" class="full" placeholder="ملاحظة"></textarea>
+                  <button class="btn full" type="submit">حفظ المصروف</button>
+                </form>
+                <div id="expenseMsg" style="margin-top:12px;"></div>
+              </div>
+            </div>
+
+            <div class="split">
+              <div class="card">
+                <div class="section-title"><h3>أرباح خارج العداد</h3></div>
+                <div class="table-wrap" id="outsideProfitTable"></div>
+              </div>
+              <div class="card">
+                <div class="section-title"><h3>إضافة ربح مباشر</h3></div>
+                <form id="outsideForm" class="form-grid">
+                  <input id="outsideDate" type="date" />
+                  <input id="outsideTitle" placeholder="التفصيل" />
+                  <input id="outsideAmount" type="number" placeholder="المبلغ" />
+                  <textarea id="outsideNote" class="full" placeholder="ملاحظة"></textarea>
+                  <button class="btn full" type="submit">حفظ الربح</button>
+                </form>
+                <div id="outsideMsg" style="margin-top:12px;"></div>
+              </div>
+            </div>
+          </section>
+
+          <section id="section-reports" data-section class="hidden">
+            <div class="card">
+              <div class="section-title">
+                <div>
+                  <h3>التقارير اليومية والأرشيف</h3>
+                  <div class="muted">إقفال اليوم وتوليد تقرير للطباعة والحفظ بصيغة PDF من المتصفح.</div>
+                </div>
+                <div class="actions">
+                  <button id="closeDayBtn" class="btn success">أرشفة اليوم</button>
+                  <button id="printReportBtn" class="btn warn">طباعة / PDF</button>
+                </div>
+              </div>
+              <div id="reportSummary" class="filters"></div>
+              <div id="reportMsg" style="margin-bottom:12px;"></div>
+              <div class="table-wrap" id="closuresTable"></div>
+            </div>
+            <div id="printArea" class="hidden"></div>
+          </section>
+
+          <section id="section-users" data-section class="hidden">
+            <div class="split">
+              <div class="card">
+                <div class="section-title"><h3>الحسابات الحالية</h3></div>
+                <div class="table-wrap" id="usersTable"></div>
+              </div>
+              <div class="card">
+                <div class="section-title"><h3>نسخ احتياطي واسترجاع</h3></div>
+                <div class="actions">
+                  <button id="exportBackupBtn" class="btn">تصدير نسخة احتياطية JSON</button>
+                  <label class="btn secondary" for="importBackup">استيراد نسخة احتياطية</label>
+                  <input id="importBackup" type="file" accept=".json" class="hidden" />
+                  <button id="resetBtn" class="btn danger">إعادة تهيئة البيانات التجريبية</button>
+                </div>
+                <div id="backupMsg" style="margin-top:12px;"></div>
+                <div class="note" style="margin-top:16px;">
+                  الحسابات التجريبية:
+                  <div class="small">المحاسب: admin / 1234</div>
+                  <div class="small">المدير: manager / 1234</div>
+                  <div class="small">المضخات: pump1 إلى pump8 / 1234</div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <div id="workerApp" class="hidden worker-shell">
+    <div class="container">
+      <div class="hero panel">
+        <div>
+          <h2 id="workerHeaderName"></h2>
+          <div class="subtitle">المضخة: <span id="pumpName"></span> — النوع: <span id="fuelType"></span></div>
+          <div class="small">التسعيرة الحالية: <span id="priceType"></span></div>
+        </div>
+        <div class="actions">
+          <input type="date" id="workerDate" />
+          <select id="workerShift">
+            <option value="morning">الصباحي</option>
+            <option value="evening">المسائي</option>
+          </select>
+          <button class="btn secondary" id="logoutWorkerBtn" type="button">خروج</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <div class="section-title">
+          <div>
+            <h3>تفاصيل الوردية</h3>
+            <div class="muted">التاريخ: <span id="workerDateLabel"></span> — الوردية: <span id="workerShiftLabel"></span></div>
+          </div>
+          <div id="shiftStatusWorker"></div>
+        </div>
+
+        <div class="status-grid">
+          <div class="card kpi"><div class="label">العداد الافتتاحي</div><div class="value" id="openReading">0</div></div>
+          <div class="card kpi"><div class="label">العداد الختامي</div><div class="value" id="closeReading">0</div></div>
+          <div class="card kpi"><div class="label">المجموع / لتر</div><div class="value" id="litersSold">0</div></div>
+          <div class="card kpi"><div class="label">المبيعات / دينار</div><div class="value" id="salesAmount">0</div></div>
+          <div class="card kpi"><div class="label">واصل نقداً للإدارة</div><div class="value" id="cashDelivered">0</div></div>
+          <div class="card kpi"><div class="label">الكتروني</div><div class="value" id="electronicDelivered">0</div></div>
+          <div class="card kpi"><div class="label">دين</div><div class="value" id="debtDelivered">0</div></div>
+          <div class="card kpi"><div class="label">خارج عداد</div><div class="value" id="outsideProfit">0</div></div>
+          <div class="card kpi"><div class="label">ربح كاز تجاري</div><div class="value" id="commercialProfit">0</div></div>
+          <div class="card kpi"><div class="label">الباقي / الفرق</div><div class="value" id="remainingAmount">0</div></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <div class="section-title"><h3>كشف تفصيلي</h3></div>
+        <div class="table-wrap" id="workerTable"></div>
+        <div class="note" style="margin-top:14px;">
+          هذا التطبيق للمعاينة فقط. العامل لا يضيف ولا يعدّل أي بيانات. كل الإدخالات من الإدارة/المحاسب.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
